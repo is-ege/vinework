@@ -5,7 +5,8 @@
  * begin/rollback lets a stem try growing and be thrown away if it comes out too short.
  */
 
-export type FieldLog = { I: Int32Array; V: Float32Array; N: number };
+/** Cells a change touched and what they held, with the field's `top` before it. */
+export type FieldLog = { I: Int32Array; V: Float32Array; top: number };
 
 /** Exact squared Euclidean distance transform of an nx × ny grid, in place (Felzenszwalb & Huttenlocher). */
 export function edt(f: Float64Array, nx: number, ny: number) {
@@ -61,9 +62,13 @@ export class Field {
 	readonly ny: number;
 	readonly d: Float32Array;
 	base: Float32Array;
-	private logI: Int32Array | null = null;
-	private logV: Float32Array | null = null;
+	/** no cell holds more than this, so nothing further off can matter to a stamp */
+	private top: number;
+	private logging = false;
+	private logI = new Int32Array(4096);
+	private logV = new Float32Array(4096);
 	private logN = 0;
+	private logTop = 0;
 	// per-block maxima, so the biggest gap is cheap to find
 	private readonly B = 16;
 	private readonly bx: number;
@@ -81,6 +86,7 @@ export class Field {
 		this.ny = Math.ceil(H / cell) + 1;
 		this.d = new Float32Array(this.nx * this.ny);
 		this.base = this.d;
+		this.top = cap;
 		this.bx = Math.ceil(this.nx / this.B);
 		const blocks = this.bx * Math.ceil(this.ny / this.B);
 		this.bMax = new Float32Array(blocks);
@@ -110,6 +116,7 @@ export class Field {
 		for (let i = 0; i < f.length; i++)
 			this.d[i] = Math.min(Math.sqrt(f[i]) * this.cell, this.cap);
 		this.base = this.d.slice();
+		this.top = this.cap;
 		this.bDirty.fill(1);
 	}
 
@@ -146,22 +153,23 @@ export class Field {
 	}
 
 	begin() {
-		this.logI = new Int32Array(4096);
-		this.logV = new Float32Array(4096);
+		this.logging = true;
 		this.logN = 0;
+		this.logTop = this.top;
 	}
 	/** stop logging but hand the log back, so the change can be lifted out later */
-	detach(): FieldLog | null {
-		const log =
-			this.logI && this.logV
-				? { I: this.logI, V: this.logV, N: this.logN }
-				: null;
-		this.commit();
-		return log;
+	detach(): FieldLog {
+		this.logging = false;
+		return {
+			I: this.logI.slice(0, this.logN),
+			V: this.logV.slice(0, this.logN),
+			top: this.logTop
+		};
 	}
 	/** undo a logged change, swapping each value back into the log so `replay` can restore it */
 	lift(log: FieldLog) {
-		for (let n = log.N - 1; n >= 0; n--) {
+		this.top = Math.max(this.top, log.top);
+		for (let n = log.I.length - 1; n >= 0; n--) {
 			const k = log.I[n];
 			const held = this.d[k];
 			this.d[k] = log.V[n];
@@ -171,7 +179,7 @@ export class Field {
 	}
 	/** put a lifted change back over whatever was stamped since; values only fall, so the minimum is exact */
 	replay(log: FieldLog) {
-		for (let n = 0; n < log.N; n++) {
+		for (let n = 0; n < log.I.length; n++) {
 			const k = log.I[n];
 			if (log.V[n] < this.d[k]) {
 				this.d[k] = log.V[n];
@@ -179,24 +187,14 @@ export class Field {
 			}
 		}
 	}
-	commit() {
-		this.logI = null;
-		this.logV = null;
-		this.logN = 0;
-	}
 	rollback() {
-		if (this.logI && this.logV)
-			for (let n = this.logN - 1; n >= 0; n--) {
-				this.d[this.logI[n]] = this.logV[n];
-				this.dirtyCell(this.logI[n]);
-			}
-		this.commit();
+		this.lift(this.detach());
 	}
 
 	/** a disc of radius r becomes an obstacle */
 	stamp(x: number, y: number, r: number) {
-		const { nx, ny, cell, cap, d } = this;
-		const R = r + cap;
+		const { nx, ny, cell, top, d } = this;
+		const R = r + top;
 		const i0 = Math.max(0, Math.floor((x - R) / cell));
 		const i1 = Math.min(nx - 1, Math.ceil((x + R) / cell));
 		const j0 = Math.max(0, Math.floor((y - R) / cell));
@@ -211,7 +209,7 @@ export class Field {
 				if (dist2 > reach * reach * (1 + 1e-12)) continue;
 				const v = Math.sqrt(dist2) - r;
 				if (v >= d[k]) continue;
-				if (this.logI && this.logV) {
+				if (this.logging) {
 					if (this.logN >= this.logI.length) {
 						const I = new Int32Array(this.logI.length * 2);
 						const V = new Float32Array(this.logV.length * 2);
@@ -257,6 +255,7 @@ export class Field {
 				best = bMax[b];
 				at = bArg[b];
 			}
+		this.top = best;
 		return { x: (at % nx) * cell, y: Math.floor(at / nx) * cell, d: best };
 	}
 }

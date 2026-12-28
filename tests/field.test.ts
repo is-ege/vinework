@@ -26,7 +26,6 @@ describe('Field.replay', () => {
 		}
 		const log = lifted.detach();
 		const restampLog = restamped.detach();
-		if (!log || !restampLog) throw new Error('stamping was not logged');
 		lifted.lift(log);
 		restamped.lift(restampLog);
 		// what grows while the stem is lifted, such as its leaves
@@ -38,6 +37,26 @@ describe('Field.replay', () => {
 		for (const [x, y, r] of stem) restamped.stamp(x, y, r);
 		expect(Array.from(lifted.d)).toEqual(Array.from(restamped.d));
 		expect(lifted.biggest()).toEqual(restamped.biggest());
+	});
+});
+
+describe('Field.stamp', () => {
+	it('reaches as far after the biggest gap is known, and after a stem is lifted past it', () => {
+		const searched = new Field(200, 140, 4.4, 40);
+		const plain = new Field(200, 140, 4.4, 40);
+		for (const field of [searched, plain]) {
+			field.setBlocked(new Uint8Array(field.nx * field.ny));
+			field.begin();
+			for (const [x, y, r] of stem) field.stamp(x, y, r);
+			for (let x = 0; x <= 200; x += 40)
+				for (let y = 0; y <= 140; y += 35) field.stamp(x, y, 4);
+			const log = field.detach();
+			if (field === searched) expect(field.biggest().d).toBeLessThan(40);
+			field.stamp(20, 100, 4);
+			field.lift(log);
+			field.stamp(100, 70, 5);
+		}
+		expect(Array.from(searched.d)).toEqual(Array.from(plain.d));
 	});
 });
 

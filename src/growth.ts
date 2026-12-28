@@ -448,6 +448,8 @@ type Stem = {
 	end: 'len' | 'blocked' | 'curl';
 	depth: number;
 	len: number;
+	/** distance between neighbouring points */
+	step: number;
 	wave: boolean;
 	id: number;
 	log: FieldLog | null;
@@ -566,23 +568,30 @@ function grow(
 		return rMin;
 	};
 
-	// distance from p to the edge of a stem, ignoring stem points within skipR of (sx, sy)
-	const stemDist = (
+	// whether p is nearer than `limit` to the edge of a stem, ignoring stem points within skipR of (sx, sy)
+	const nearStem = (
 		px: number,
 		py: number,
 		st: Stem,
+		limit: number,
 		sx = 0,
 		sy = 0,
 		skipR = 0
 	) => {
-		let best = Infinity;
 		const s2 = skipR * skipR;
-		for (let i = 0; i < st.pts.length; i++) {
+		const reach = limit + st.ws[0] / 2;
+		for (let i = 0; i < st.pts.length;) {
 			const [qx, qy] = st.pts[i];
-			if (s2 && (qx - sx) ** 2 + (qy - sy) ** 2 < s2) continue;
-			best = Math.min(best, Math.hypot(qx - px, qy - py) - st.ws[i] / 2);
+			const d = Math.sqrt((qx - px) ** 2 + (qy - py) ** 2);
+			if (
+				d - st.ws[i] / 2 < limit &&
+				!(s2 && (qx - sx) ** 2 + (qy - sy) ** 2 < s2)
+			)
+				return true;
+			// the stem is widest at its start and can't come back into reach sooner than this
+			i += Math.max(1, Math.floor((d - reach) / st.step));
 		}
-		return best;
+		return false;
 	};
 
 	const tryStem = (s: StemStart) => {
@@ -651,7 +660,7 @@ function grow(
 				const c = field.at(px, py);
 				if (!grace || c >= need) return c;
 				if (!parent) return field.atBase(px, py);
-				return stemDist(px, py, parent) - c < field.cell * 1.6 + 1
+				return nearStem(px, py, parent, c + field.cell * 1.6 + 1)
 					? Math.min(field.atBase(px, py), need)
 					: c;
 			};
@@ -721,6 +730,7 @@ function grow(
 			end,
 			depth: s.depth,
 			len: acc[acc.length - 1],
+			step,
 			wave,
 			id,
 			log,
@@ -764,7 +774,7 @@ function grow(
 						!(
 							stem &&
 							t > 0.25 &&
-							stemDist(px, py, stem, x, y, L * 0.55) < r + m
+							nearStem(px, py, stem, r + m, x, y, L * 0.55)
 						))
 			);
 			if (!fits) continue;
@@ -978,15 +988,19 @@ function grow(
 		t0: number
 	) => {
 		let best: [Stem, number] | null = null;
-		let bestD = (bd * 2.4 + 40) ** 2;
+		let bestD = bd * 2.4 + 40;
 		for (const st of items.stems) {
 			if (st.ws[0] < w * 0.5) continue;
-			for (let i = 2; i < st.pts.length - 2; i += 2) {
-				const d = (st.pts[i][0] - bx) ** 2 + (st.pts[i][1] - by) ** 2;
+			for (let i = 2; i < st.pts.length - 2;) {
+				const d = Math.sqrt(
+					(st.pts[i][0] - bx) ** 2 + (st.pts[i][1] - by) ** 2
+				);
 				if (d < bestD) {
 					bestD = d;
 					best = [st, i];
 				}
+				// every other point, less those too far along to be nearer than the best
+				i += 2 * Math.max(1, Math.floor((d - bestD) / st.step / 2));
 			}
 		}
 		if (best) {

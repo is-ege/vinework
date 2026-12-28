@@ -17,6 +17,7 @@
 	],
 	"scripts": {
 		"dev": "vite",
+		"deploy": "vite build --outDir site --target esnext && npx --yes wrangler@4 pages deploy --branch main",
 		"build": "rm -rf dist && tsc -p tsconfig.build.json",
 		"check": "tsc --noEmit",
 		"test": "vitest run",

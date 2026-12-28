@@ -3,6 +3,9 @@
 Procedural ornament for any element: frames, bands, corners, patterned grounds, and vines that grow
 round the content. It's drawn as SVG behind the element's content and has no dependencies.
 
+**[Try it in your browser](https://vinework.pages.dev)**: change every setting and colour, and
+edit the text to see the vine regrow.
+
 ![A card framed in rope and filled with a vine. The vine regrows round the text as it is typed, then again as the card narrows and widens.](docs/regrow.gif)
 
 ```ts
@@ -52,7 +55,8 @@ Frames, bands, corners and grounds combine freely, such as
 	<img src="docs/frames-light.png" alt="Six cards, each with a different frame, band, corner and patterned ground." />
 </picture>
 
-`npm run dev` opens a playground with every kind and setting.
+See them all, and mix your own, in the
+[playground](https://vinework.pages.dev).
 
 ## Styling
 
@@ -84,7 +88,8 @@ const svg = ornamentSvg(options, size, growVine(vineInput(options, size)));
 
 ## Development
 
-`npm test`, `npm run check` and `npm run lint` check the code.
+`npm test`, `npm run check` and `npm run lint` check the code. `npm run dev` opens the
+playground locally, and `npm run deploy` publishes it to Cloudflare Pages.
 
 ## Credits
 

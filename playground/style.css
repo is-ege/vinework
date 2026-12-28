@@ -19,8 +19,33 @@ body {
 }
 header {
 	display: flex;
-	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 0.5rem 1rem;
 	align-items: center;
+	font: 0.875rem system-ui;
+}
+h1 {
+	margin: 0;
+	font:
+		bold 2rem Georgia,
+		serif;
+}
+header a {
+	margin-right: auto;
+	color: inherit;
+}
+header label {
+	display: flex;
+	gap: 0.4rem;
+}
+#ink {
+	color: var(--ink);
+}
+#card {
+	color: var(--card);
+}
+#text {
+	color: var(--text);
 }
 h2 {
 	margin: 2.5rem 0 1rem;

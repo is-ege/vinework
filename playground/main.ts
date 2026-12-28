@@ -14,9 +14,23 @@ const $ = <E extends HTMLElement = HTMLElement>(id: string) =>
 const keys = <K extends string>(family: Record<K, unknown>) =>
 	Object.keys(family) as K[];
 
+const root = document.documentElement.style;
+const colours = ['ink', 'card', 'text'].map((id) => $<HTMLInputElement>(id));
+for (const input of colours)
+	input.oninput = () => root.setProperty(`--${input.id}`, input.value);
+
+function useThemeColours() {
+	for (const input of colours) {
+		root.removeProperty(`--${input.id}`);
+		// the stylesheet gives each input its own colour as `color`, which resolves light-dark()
+		const rgb = getComputedStyle(input).color.match(/\d+/g)!.slice(0, 3);
+		input.value = `#${rgb.map((n) => Number(n).toString(16).padStart(2, '0')).join('')}`;
+	}
+}
+useThemeColours();
 $<HTMLSelectElement>('theme').onchange = (e) => {
-	const theme = e.currentTarget as HTMLSelectElement;
-	document.documentElement.style.colorScheme = theme.value;
+	root.colorScheme = (e.currentTarget as HTMLSelectElement).value;
+	useThemeColours();
 };
 
 function card(section: string, title: string, options: OrnamentOptions) {

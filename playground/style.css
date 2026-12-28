@@ -1,0 +1,98 @@
+:root {
+	color-scheme: light dark;
+	--page: light-dark(#f3efe6, #17191b);
+	--card: light-dark(#fffdf8, #212427);
+	--text: light-dark(#23211d, #ece8df);
+	--ink: light-dark(#1d5c57, #7fc4b8);
+	--ornament-ink: var(--ink);
+	--ornament-paper: var(--card);
+}
+body {
+	max-width: 68rem;
+	margin: 0 auto;
+	padding: 2rem 1rem 4rem;
+	background: var(--page);
+	color: var(--text);
+	font:
+		1rem/1.5 Georgia,
+		serif;
+}
+header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+}
+h2 {
+	margin: 2.5rem 0 1rem;
+	font-size: 1.2rem;
+}
+h3,
+article p {
+	margin: 0;
+}
+.grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+	gap: 1.25rem;
+}
+article {
+	display: flex;
+	flex-direction: column;
+	justify-content: end;
+	box-sizing: border-box;
+	min-height: 15rem;
+	border-radius: 0.75rem;
+	background: var(--card);
+}
+#solid article {
+	color: var(--card);
+	--ornament-ground: var(--ink);
+}
+#try {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+	gap: 2rem;
+	align-items: start;
+}
+#sample {
+	min-height: 22rem;
+}
+form {
+	display: grid;
+	gap: 0.4rem;
+	font: 0.875rem system-ui;
+}
+label {
+	display: grid;
+	grid-template-columns: 6rem 1fr;
+	align-items: center;
+}
+#elements {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 1.5rem;
+	align-items: center;
+}
+#button {
+	padding: 1rem 1.75rem;
+	border: 0;
+	border-radius: 0.5rem;
+	background: var(--card);
+	color: var(--text);
+	font: inherit;
+}
+#badge {
+	display: inline-block;
+	padding: 0.5rem 0.9rem;
+	background: var(--card);
+}
+#quote {
+	flex: 1 1 24rem;
+	margin: 0;
+	padding: 4rem;
+	background: var(--card);
+}
+#quote div {
+	padding: 1rem;
+	background: var(--page);
+}

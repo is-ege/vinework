@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width" />
+		<title>Vinework playground</title>
+		<link rel="stylesheet" href="/playground/style.css" />
+		<script type="module" src="/playground/main.ts"></script>
+	</head>
+	<body>
+		<header>
+			<h1>Vinework</h1>
+			<select id="theme" aria-label="Theme">
+				<option value="light dark">System</option>
+				<option value="light">Light</option>
+				<option value="dark">Dark</option>
+			</select>
+		</header>
+		<h2>Try it</h2>
+		<section id="try">
+			<form id="controls"></form>
+			<div id="stage">
+				<article id="sample">
+					<h3 contenteditable="true">Site meeting</h3>
+					<p contenteditable="true">
+						Edit this text and the vine grows round it.
+					</p>
+				</article>
+			</div>
+		</section>
+		<h2>Vines</h2>
+		<section id="vines" class="grid"></section>
+		<h2>Vines on a solid ground</h2>
+		<section id="solid" class="grid"></section>
+		<h2>Bands and grounds</h2>
+		<section id="frames" class="grid"></section>
+		<h2>Other elements</h2>
+		<section id="elements">
+			<button id="button">Start lesson</button>
+			<span id="badge">New</span>
+			<blockquote id="quote">
+				<div data-ornament-keep>
+					Marked with data-ornament-keep, so the vine stays off this whole box.
+				</div>
+			</blockquote>
+		</section>
+	</body>
+</html>

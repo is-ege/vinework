@@ -3,6 +3,8 @@
 Procedural ornament for any element: frames, bands, corners, patterned grounds, and vines that grow
 round the content. It's drawn as SVG behind the element's content and has no dependencies.
 
+![A card framed in rope and filled with a vine. The vine regrows round the text as it is typed, then again as the card narrows and widens.](docs/regrow.gif)
+
 ```ts
 import { ornament, VINES } from 'vinework';
 
@@ -31,6 +33,26 @@ return <article ref={ref}>…</article>;
 
 The ornament follows the element's size, and the vine regrows when its content changes. The same
 seed, size and content grow the same vine.
+
+## Styles
+
+Ten vines come ready to use, such as `vine: VINES.ratdolt`. On a solid ground, use
+`ground: 'solid'` and `vine: { ...VINES.tile, fill: 'paper' }`.
+
+<picture>
+	<source media="(prefers-color-scheme: dark)" srcset="docs/vines-dark.png" />
+	<img src="docs/vines-light.png" alt="Cards showing each vine: kelmscott, ratdolt, engraved, penwork, tile, nouveau, klimt, seedHeads, pointille and frost, then kelmscott and tile on a solid ground." />
+</picture>
+
+Frames, bands, corners and grounds combine freely, such as
+`{ frame: 'octagon', band: 'laurel', ground: 'asanoha', corner: 'quarter' }`.
+
+<picture>
+	<source media="(prefers-color-scheme: dark)" srcset="docs/frames-dark.png" />
+	<img src="docs/frames-light.png" alt="Six cards, each with a different frame, band, corner and patterned ground." />
+</picture>
+
+`npm run dev` opens a playground with every kind and setting.
 
 ## Styling
 
@@ -62,7 +84,7 @@ const svg = ornamentSvg(options, size, growVine(vineInput(options, size)));
 
 ## Development
 
-`npm run dev` opens the playground. `npm test`, `npm run check` and `npm run lint` check the code.
+`npm test`, `npm run check` and `npm run lint` check the code.
 
 ## Credits
 

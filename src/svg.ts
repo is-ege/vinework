@@ -220,7 +220,13 @@ export function ornamentSvg(
 		? draw(cornerGeometry(o.corner, layout.field, o.cornerSize), 1.25)
 		: '';
 
-	const clipped = `<clipPath id="${id}-field"><path d="${closedPath([layout.field])}"/></clipPath><g ${GROUND} clip-path="url(#${id}-field)">${ground}</g>`;
+	// between a resize and the redraw that follows, the ground and vine are still the old size's
+	const grown =
+		(ground && `<g ${GROUND}>${ground}</g>`) +
+		(vine ? vineMarks(vine, print ? print.misreg : [0, 0]) : '');
+	const field =
+		grown &&
+		`<clipPath id="${id}-field"><path d="${closedPath([layout.field])}"/></clipPath><g clip-path="url(#${id}-field)">${grown}</g>`;
 
-	return `<svg xmlns="http://www.w3.org/2000/svg" width="${num(width)}" height="${num(height)}" viewBox="0 0 ${num(width)} ${num(height)}" aria-hidden="true" style="display:block;color:var(--ornament-ink,currentColor)">${print ? printFilter(print, id) : ''}<g${print ? ` filter="url(#${id}-print)"` : ''}>${ground && clipped}${vine ? vineMarks(vine, print ? print.misreg : [0, 0]) : ''}${rules}${band}${corner}</g></svg>`;
+	return `<svg xmlns="http://www.w3.org/2000/svg" width="${num(width)}" height="${num(height)}" viewBox="0 0 ${num(width)} ${num(height)}" aria-hidden="true" style="display:block;color:var(--ornament-ink,currentColor)">${print ? printFilter(print, id) : ''}<g${print ? ` filter="url(#${id}-print)"` : ''}>${field}${rules}${band}${corner}</g></svg>`;
 }
